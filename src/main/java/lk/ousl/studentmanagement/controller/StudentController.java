@@ -1,5 +1,6 @@
 package lk.ousl.studentmanagement.controller;
 
+import lk.ousl.studentmanagement.dto.StudentRequest;
 import lk.ousl.studentmanagement.model.Student;
 import lk.ousl.studentmanagement.service.StudentService;
 import jakarta.validation.Valid;
@@ -30,19 +31,33 @@ public class StudentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Student createStudent(@Valid @RequestBody Student student) {
-        return service.createStudent(student);
+    public Student createStudent(
+            @Valid @RequestBody StudentRequest request) {
+
+        return service.createStudent(toStudent(request));
     }
 
     @PutMapping("/{id}")
-    public Student updateStudent(@PathVariable Long id,
-            @Valid @RequestBody Student student) {
-        return service.updateStudent(id, student);
+    public Student updateStudent(
+            @PathVariable Long id,
+            @Valid @RequestBody StudentRequest request) {
+
+        return service.updateStudent(id, toStudent(request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteStudent(@PathVariable Long id) {
         service.deleteStudent(id);
+    }
+
+    private Student toStudent(StudentRequest request) {
+        Student student = new Student();
+
+        student.setName(request.name());
+        student.setEmail(request.email());
+        student.setCourse(request.course());
+
+        return student;
     }
 }
